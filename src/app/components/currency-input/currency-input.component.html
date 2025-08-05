@@ -1,0 +1,23 @@
+<mat-form-field appearance="fill" class="w-full">
+  <mat-label>Currency</mat-label>
+  <input
+    type="text"
+    matInput
+    [formControl]="currencySearchControl"
+    [matAutocomplete]="auto"
+    placeholder="Search currency (e.g., USD or United States Dollar)"
+    class="text-base sm:text-lg"
+  />
+  <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onCurrencyChange($event.option.value)">
+    <mat-option *ngFor="let currency of filteredCurrencies" [value]="currency.code">
+      <span class="flag mr-1 sm:mr-2">{{ getFlagEmoji(currency.code) }}</span> {{ currency.code }} - {{ currency.name }}
+    </mat-option>
+  </mat-autocomplete>
+</mat-form-field>
+
+<mat-form-field appearance="fill" class="w-full mt-3 sm:mt-4">
+  <mat-label>Amount</mat-label>
+  <input matInput type="number" [formControl]="amountControl" (input)="onAmountChange()" class="text-base sm:text-lg" />
+  <mat-error *ngIf="amountControl.hasError('required')" class="text-sm sm:text-base">Amount is required</mat-error>
+  <mat-error *ngIf="amountControl.hasError('min')" class="text-sm sm:text-base">Amount must be positive</mat-error>
+</mat-form-field>

@@ -1,0 +1,47 @@
+:root {
+  --light-bg: #f9fafb;
+  --light-card: #ffffff;
+  --light-text: #111827;
+  --light-text-secondary: #4b5563;
+  --light-header: #1e3a8a;
+  --light-header-text: #ffffff;
+  --light-button: #ffffff;
+  --light-button-hover: #e5e7eb;
+  --light-result: #dcfce7;
+  --light-result-text: #166534;
+  --light-border: #e5e7eb;
+  --light-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --light-accent: #2563eb;
+  --dark-bg: #111827;
+  --dark-card: #1f2937;
+  --dark-text: #e5e7eb;
+  --dark-text-secondary: #9ca3af;
+  --dark-header: #1e293b;
+  --dark-header-text: #e5e7eb;
+  --dark-button: #374151;
+  --dark-button-hover: #4b5563;
+  --dark-result: #14532d;
+  --dark-result-text: #dcfce7;
+  --dark-border: #374151;
+  --dark-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  --dark-accent: #60a5fa;
+  --flag-bg-light: #f3f4f6;
+  --flag-bg-dark: #4b5563;
+}
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--light-bg);
+  color: var(--light-text);
+  transition: all 0.3s ease;
+}
+
+.dark body {
+  background-color: var(--dark-bg);
+  color: var(--dark-text);
+}

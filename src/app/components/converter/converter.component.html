@@ -1,0 +1,291 @@
+<div class="min-h-screen flex flex-col">
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-r from-light-accent to-light-header dark:from-dark-accent dark:to-dark-header text-light-header-text dark:text-dark-header-text py-12 sm:py-16 md:py-20">
+    <div class="w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 text-center">
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6 flex justify-center items-center">
+        <span class="material-icons mr-2 text-5xl sm:text-6xl">currency_exchange</span> Global Currency Converter
+      </h1>
+      <p class="text-lg sm:text-xl md:text-2xl text-light-text-secondary dark:text-dark-text-secondary max-w-3xl sm:max-w-4xl mx-auto">
+        Convert currencies in realtime with accurate exchange rates. Fast, reliable, and user friendly your trusted tool for global financial transactions.
+      </p>
+      <div class="mt-6 sm:mt-8">
+        <button mat-raised-button color="accent" class="px-6 py-3 sm:px-8 sm:py-4 text-lg sm:text-xl font-semibold rounded-lg hover:scale-105 transition-transform duration-300">
+          Start Converting Now
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Header with Navigation and Theme Toggle -->
+  <header class="bg-light-header dark:bg-dark-header text-light-header-text dark:text-dark-header-text shadow-lg sticky top-0 z-20">
+    <div class="w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-4 sm:py-5 flex justify-between items-center">
+      <h2 class="text-2xl sm:text-3xl font-semibold flex items-center">
+        <span class="material-icons mr-2 sm:mr-3">monetization_on</span> Converter
+      </h2>
+      <div class="flex items-center space-x-4 sm:space-x-6">
+        <nav class="space-x-4 sm:space-x-6 hidden sm:flex">
+          <a href="#" class="text-base sm:text-lg hover:text-light-accent dark:hover:text-dark-accent transition-colors duration-200">Home</a>
+          <a href="#" class="text-base sm:text-lg hover:text-light-accent dark:hover:text-dark-accent transition-colors duration-200">About</a>
+          <a href="#" class="text-base sm:text-lg hover:text-light-accent dark:hover:text-dark-accent transition-colors duration-200">Market Insights</a>
+        </nav>
+        <button mat-icon-button (click)="toggleDarkMode()" class="text-light-header-text dark:text-dark-header-text">
+          <mat-icon class="text-xl sm:text-2xl">{{ isDarkMode ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-8 sm:py-10">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Main Converter Section -->
+      <div class="md:col-span-2 space-y-6 sm:space-y-8">
+        <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-fade-in">
+          <mat-card-header>
+            <mat-card-title class="text-3xl sm:text-4xl font-semibold mb-6 sm:mb-8">Convert Currency</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <app-error-display *ngIf="errorMessage" [errorMessage]="errorMessage"></app-error-display>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-8 sm:mb-10">
+              <app-currency-input
+                class="w-full sm:w-1/2"
+                [currencies]="currencies"
+                [selectedCurrency]="fromCurrency"
+                [amount]="fromAmount"
+                (currencyChange)="onFromCurrencyChange($event)"
+                (amountChange)="onFromAmountChange($event)">
+              </app-currency-input>
+
+              <button mat-icon-button color="primary" (click)="swapCurrencies()" [disabled]="loading" class="sm:mx-4 hover:scale-110 transition-transform duration-300">
+                <mat-icon class="text-2xl sm:text-3xl">swap_horiz</mat-icon>
+              </button>
+
+              <app-currency-input
+                class="w-full sm:w-1/2"
+                [currencies]="currencies"
+                [selectedCurrency]="toCurrency"
+                [amount]="toAmount"
+                (currencyChange)="onToCurrencyChange($event)">
+              </app-currency-input>
+            </div>
+
+            <div *ngIf="loading" class="flex justify-center py-6 sm:py-8">
+              <mat-spinner diameter="40" class="sm:diameter-50"></mat-spinner>
+            </div>
+
+            <div *ngIf="!loading && toAmount > 0" class="text-center text-lg sm:text-xl md:text-2xl bg-light-result dark:bg-dark-result text-light-result-text dark:text-dark-result-text py-4 sm:py-6 rounded-xl font-semibold mb-4 sm:mb-6 shadow-lg animate-pulse">
+              {{ fromAmount }} {{ fromCurrency }} = {{ toAmount | number:'1.2-2' }} {{ toCurrency }}
+            </div>
+
+            <div *ngIf="toAmount > 0 && !loading" class="flex justify-center mb-6 sm:mb-8">
+              <button mat-raised-button color="accent" (click)="addToFavorites()" class="px-4 py-2 sm:px-6 sm:py-3 text-base sm:text-lg font-semibold rounded-lg hover:scale-105 transition-transform duration-300">★ Save Favorite</button>
+            </div>
+
+            <section class="my-8 sm:my-10">
+              <h2 class="text-xl sm:text-2xl font-semibold mb-3 sm:mb-4 flex items-center">
+                <span class="material-icons mr-2 sm:mr-3">public</span> Common Currencies
+              </h2>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+                <button mat-stroked-button
+                        *ngFor="let currency of commonCurrencies"
+                        (click)="useCommonCurrency(currency)"
+                        class="flex items-center px-3 py-2 sm:px-4 sm:py-3 rounded-lg bg-light-button dark:bg-dark-button text-light-text dark:text-dark-text hover:bg-light-button-hover dark:hover:bg-dark-button-hover hover:scale-105 transition-transform duration-300">
+                  <span class="flag mr-1 sm:mr-2">{{ getFlagEmoji(currency) }}</span> {{ currency }}
+                </button>
+              </div>
+            </section>
+
+            <section *ngIf="favorites.length > 0" class="my-8 sm:my-10">
+              <h2 class="text-xl sm:text-2xl font-semibold mb-3 sm:mb-4 flex items-center">
+                <span class="material-icons mr-2 sm:mr-3">star</span> Favorites
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+                <button mat-stroked-button
+                        *ngFor="let fav of favorites"
+                        (click)="useFavorite(fav)"
+                        class="flex items-center px-3 py-2 sm:px-4 sm:py-3 rounded-lg bg-light-button dark:bg-dark-button text-light-text dark:text-dark-text hover:bg-light-button-hover dark:hover:bg-dark-button-hover hover:scale-105 transition-transform duration-300">
+                  <span class="flag mr-1 sm:mr-2">{{ getFlagEmoji(fav.from) }}</span> {{ fav.from }} → <span class="flag ml-1 sm:ml-2 mr-1 sm:mr-2">{{ getFlagEmoji(fav.to) }}</span> {{ fav.to }}
+                </button>
+              </div>
+            </section>
+
+            <section *ngIf="recentConversions.length > 0" class="my-8 sm:my-10">
+              <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text">
+                <mat-card-title class="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">Recent Conversions</mat-card-title>
+                <mat-list>
+                  <mat-list-item *ngFor="let rc of recentConversions" class="text-base sm:text-lg py-2 sm:py-3">
+                    {{ rc.amount | number:'1.2-2' }} {{ rc.from }} ➡️ {{ rc.result | number:'1.2-2' }} {{ rc.to }}
+                  </mat-list-item>
+                </mat-list>
+              </mat-card>
+            </section>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Currency Spotlight -->
+        <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 mt-6 sm:mt-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-fade-in">
+          <h2 class="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 flex items-center">
+            <span class="material-icons mr-2 sm:mr-3">trending_up</span> Currency Spotlight
+          </h2>
+          <p class="text-base sm:text-lg md:text-xl">USD → EUR: The most traded currency pair globally, known for its stability and liquidity.</p>
+          <p class="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary mt-2">Current Rate: 1 USD = {{ spotlightRate | number:'1.2-2' }} EUR</p>
+          <button mat-stroked-button class="mt-4 sm:mt-6 px-4 sm:px-6 py-2 sm:py-3 text-base sm:text-lg rounded-lg" (click)="useCommonCurrency('USD')">Convert Now</button>
+        </mat-card>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="md:col-span-1 space-y-6 sm:space-y-8 lg:sticky lg:top-20 lg:self-start">
+        <!-- Quick Stats -->
+        <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-slide-in">
+          <h2 class="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 flex items-center">
+            <span class="material-icons mr-2 sm:mr-3">insights</span> Quick Stats
+          </h2>
+          <div class="space-y-2 sm:space-y-3 text-base sm:text-lg">
+            <p><strong>Base Currency:</strong> {{ fromCurrency }}</p>
+            <p><strong>Popular Pair:</strong> USD → EUR</p>
+            <p><strong>Last Updated:</strong> {{ lastUpdated | date:'short' }}</p>
+          </div>
+        </mat-card>
+
+        <!-- Static Rates Table -->
+        <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-slide-in">
+          <h2 class="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 flex items-center">
+            <span class="material-icons mr-2 sm:mr-3">table_chart</span> Popular Rates
+          </h2>
+          <table class="w-full text-left text-base sm:text-lg">
+            <thead>
+              <tr class="bg-light-header dark:bg-dark-header text-light-header-text dark:text-dark-header-text">
+                <th class="p-3 sm:p-4">Currency</th>
+                <th class="p-3 sm:p-4">Rate (1 USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let rate of staticRates" class="border-b border-light-border dark:border-dark-border hover:bg-light-button-hover dark:hover:bg-dark-button-hover">
+                <td class="p-3 sm:p-4"><span class="flag mr-1 sm:mr-2">{{ getFlagEmoji(rate.code) }}</span> {{ rate.code }}</td>
+                <td class="p-3 sm:p-4">{{ rate.rate | number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </mat-card>
+
+        <!-- Trend Chart -->
+        <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-slide-in">
+          <h2 class="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 flex items-center">
+            <span class="material-icons mr-2 sm:mr-3">trending_up</span> Exchange Trend
+          </h2>
+          <canvas id="trendChart" height="200" class="sm:height-250"></canvas>
+        </mat-card>
+
+        <!-- Quick Tips -->
+        <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-slide-in">
+          <h2 class="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 flex items-center">
+            <span class="material-icons mr-2 sm:mr-3">lightbulb</span> Quick Tips
+          </h2>
+          <ul class="list-disc pl-5 sm:pl-6 space-y-2 sm:space-y-3 text-base sm:text-lg">
+            <li>Use the swap button to quickly reverse currency pairs.</li>
+            <li>Save frequently used pairs to Favorites for instant access.</li>
+            <li>Check the trend chart for historical rate insights.</li>
+          </ul>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Why Use Our Converter -->
+    <section class="mt-10 sm:mt-12">
+      <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-fade-in">
+        <h2 class="text-2xl sm:text-3xl font-semibold mb-6 sm:mb-8 flex items-center">
+          <span class="material-icons mr-2 sm:mr-3">verified</span> Why Use Our Converter?
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
+          <div class="text-center">
+            <span class="material-icons text-4xl sm:text-5xl text-light-accent dark:text-dark-accent mb-3 sm:mb-4">speed</span>
+            <h3 class="text-lg sm:text-xl font-semibold">Real-Time Rates</h3>
+            <p class="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary mt-2">Access up-to-date exchange rates powered by reliable APIs.</p>
+          </div>
+          <div class="text-center">
+            <span class="material-icons text-4xl sm:text-5xl text-light-accent dark:text-dark-accent mb-3 sm:mb-4">security</span>
+            <h3 class="text-lg sm:text-xl font-semibold">Secure & Reliable</h3>
+            <p class="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary mt-2">Trusted by users worldwide for accurate conversions.</p>
+          </div>
+          <div class="text-center">
+            <span class="material-icons text-4xl sm:text-5xl text-light-accent dark:text-dark-accent mb-3 sm:mb-4">favorite</span>
+            <h3 class="text-lg sm:text-xl font-semibold">User-Friendly</h3>
+            <p class="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary mt-2">Intuitive interface with favorites and quick access tools.</p>
+          </div>
+        </div>
+      </mat-card>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="mt-10 sm:mt-12">
+      <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-fade-in">
+        <h2 class="text-2xl sm:text-3xl font-semibold mb-6 sm:mb-8 flex items-center">
+          <span class="material-icons mr-2 sm:mr-3">help</span> Frequently Asked Questions
+        </h2>
+        <mat-accordion>
+          <mat-expansion-panel *ngFor="let faq of faqs" class="bg-light-card dark:bg-dark-card rounded-lg mb-3 sm:mb-4">
+            <mat-expansion-panel-header class="py-3 sm:py-4">
+              <mat-panel-title class="text-base sm:text-lg font-medium">{{ faq.question }}</mat-panel-title>
+            </mat-expansion-panel-header>
+            <p class="text-base sm:text-lg">{{ faq.answer }}</p>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </mat-card>
+    </section>
+
+    <!-- Currency News Ticker -->
+    <section class="mt-10 sm:mt-12">
+      <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text">
+        <h2 class="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 flex items-center">
+          <span class="material-icons mr-2 sm:mr-3">announcement</span> Currency News
+        </h2>
+        <div class="overflow-hidden">
+          <div class="news-ticker whitespace-nowrap text-base sm:text-lg" style="animation: marquee 30s linear infinite;">
+            <span *ngFor="let news of newsItems" class="inline-block px-4 sm:px-6 py-2">{{ news }} • </span>
+          </div>
+        </div>
+      </mat-card>
+    </section>
+
+    <!-- Comparison Table -->
+    <section class="mt-10 sm:mt-12">
+      <mat-card class="shadow-2xl rounded-3xl p-6 sm:p-8 bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text animate-fade-in">
+        <h2 class="text-2xl sm:text-3xl font-semibold mb-4 sm:mb-6 flex items-center">
+          <span class="material-icons mr-2 sm:mr-3">compare_arrows</span> Currency Comparison (1 {{ fromCurrency }})
+        </h2>
+        <app-comparison-table [baseCurrency]="fromCurrency" [currencies]="currencies"></app-comparison-table>
+      </mat-card>
+    </section>
+  </main>
+
+  <footer class="bg-light-header dark:bg-dark-header text-light-header-text dark:text-dark-header-text py-8 sm:py-12 shadow-inner">
+    <div class="w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
+        <div>
+          <h3 class="text-lg sm:text-xl font-semibold mb-4 sm:mb-6">Global Currency Converter</h3>
+          <p class="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary">
+            Your trusted platform for real-time currency conversions worldwide.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-lg sm:text-xl font-semibold mb-4 sm:mb-6">Quick Links</h3>
+          <ul class="space-y-2 sm:space-y-3 text-base sm:text-lg">
+            <li><a href="#" class="hover:text-light-accent dark:hover:text-dark-accent transition-colors duration-200">Home</a></li>
+            <li><a href="#" class="hover:text-light-accent dark:hover:text-dark-accent transition-colors duration-200">About</a></li>
+            <li><a href="#" class="hover:text-light-accent dark:hover:text-dark-accent transition-colors duration-200">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg sm:text-xl font-semibold mb-4 sm:mb-6">Contact Us</h3>
+          <p class="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary">
+            Email: supportcurrencyconverter.com<br>
+            Phone: +1 (800) 123-4567
+          </p>
+        </div>
+      </div>
+      <div class="mt-8 sm:mt-10 text-center text-base sm:text-lg">
+        &copy; 2025 Global Currency Converter. All rights reserved.
+      </div>
+    </div>
+  </footer>
+</div>

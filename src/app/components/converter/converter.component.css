@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --light-bg: #f3f4f6;
+  --light-header: #ffffff;
+  --light-card: #ffffff;
+  --light-text: #1f2937;
+  --light-text-secondary: #6b7280;
+  --light-accent: #2563eb;
+  --light-button: #e5e7eb;
+  --light-button-hover: #d1d5db;
+  --light-result: #e0f2fe;
+  --light-result-text: #1e40af;
+  --light-header-text: #1f2937;
+  --light-border: #e5e7eb;
+  --light-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --dark-bg: #111827;
+  --dark-header: #1f2937;
+  --dark-card: #374151;
+  --dark-text: #e5e7eb;
+  --dark-text-secondary: #9ca3af;
+  --dark-accent: #60a5fa;
+  --dark-button: #4b5563;
+  --dark-button-hover: #6b7280;
+  --dark-result: #14532d;
+  --dark-result-text: #86efac;
+  --dark-header-text: #e5e7eb;
+  --dark-border: #4b5563;
+  --dark-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+  --flag-bg-light: #e5e7eb;
+  --flag-bg-dark: #4b5563;
+}
+
+body {
+  background-color: var(--light-bg);
+  font-family: 'Inter', sans-serif;
+}
+
+.dark body {
+  background-color: var(--dark-bg);
+}
+
+.news-ticker {
+  display: inline-block;
+  animation: marquee 30s linear infinite;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes animate-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes animate-slide-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes animate-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+.animate-fade-in {
+  animation: animate-fade-in 0.6s ease-out;
+}
+
+.animate-slide-in {
+  animation: animate-slide-in 0.6s ease-out;
+}
+
+.animate-pulse {
+  animation: animate-pulse 2s infinite;
+}
+
+.flag {
+  display: inline-block;
+  padding: 0.3rem;
+  border-radius: 0.3rem;
+  background-color: var(--flag-bg-light);
+  font-size: 1.2rem;
+}
+
+.dark .flag {
+  background-color: var(--flag-bg-dark);
+}
+
+mat-card {
+  transition: all 0.3s ease;
+}
+
+mat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--light-shadow);
+}
+
+.dark mat-card:hover {
+  box-shadow: var(--dark-shadow);
+}
+
+button[mat-raised-button], button[mat-stroked-button], button[mat-icon-button] {
+  transition: all 0.3s ease;
+}
