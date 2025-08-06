@@ -3,32 +3,37 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { Currency } from '../models/currency.model';
+import { environment } from '../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class CurrencyService {
-  private apiUrl = 'http://localhost:8080/api';
+  
+
+  private apiUrl = environment.apiUrl;
+
 
   constructor(private http: HttpClient) {}
 
   getCurrencies(): Observable<Currency[]> {
-    return this.http.get<Currency[]>(`${this.apiUrl}/currencies`).pipe(
-      catchError(this.handleError)
-    );
-  }
+  return this.http.get<Currency[]>(`${this.apiUrl}/currencies`).pipe(
+    catchError(this.handleError)
+  );
+}
 
-  getAllRates(base: string): Observable<{ [key: string]: number }> {
-    return this.http.get<{ [key: string]: number }>(`${this.apiUrl}/rates/${base}`).pipe(
-      catchError(this.handleError)
-    );
-  }
+getAllRates(base: string): Observable<{ [key: string]: number }> {
+  return this.http.get<{ [key: string]: number }>(`${this.apiUrl}/rates/${base}`).pipe(
+    catchError(this.handleError)
+  );
+}
 
-  getExchangeRate(from: string, to: string): Observable<number> {
-    return this.http.get<number>(`${this.apiUrl}/rate/${from}/${to}`).pipe(
-      catchError(this.handleError)
-    );
-  }
+getExchangeRate(from: string, to: string): Observable<number> {
+  return this.http.get<number>(`${this.apiUrl}/rate/${from}/${to}`).pipe(
+    catchError(this.handleError)
+  );
+}
 
   // getHistoricalRates(base: string, target: string): Observable<{ date: string, rate: number }[]> {
   //   const endDate = new Date();
